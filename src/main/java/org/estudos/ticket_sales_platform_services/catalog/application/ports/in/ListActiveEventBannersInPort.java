@@ -1,6 +1,6 @@
 package org.estudos.ticket_sales_platform_services.catalog.application.ports.in;
 
-import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.BannerSalesStatus;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.SalesStatus;
 
 import java.time.Instant;
 import java.util.List;
@@ -11,5 +11,5 @@ public interface ListActiveEventBannersInPort {
     List<BannerResult> execute();
 
     record BannerResult(UUID eventId, String badge, String title, String bannerImageUrl,
-                        BannerSalesStatus salesStatus, Instant salesStartsAt) {}
+                        SalesStatus salesStatus, Instant salesStartsAt) {}
 }

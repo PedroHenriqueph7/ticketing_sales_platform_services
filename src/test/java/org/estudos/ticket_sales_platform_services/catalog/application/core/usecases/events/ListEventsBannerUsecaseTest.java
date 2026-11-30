@@ -1,6 +1,6 @@
 package org.estudos.ticket_sales_platform_services.catalog.application.core.usecases.events;
 
-import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.BannerSalesStatus;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.SalesStatus;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.usecases.eventshowcase.ListEventsBannerUsecase;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.ListActiveEventBannersInPort.BannerResult;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.out.EventBannerOutPort;
@@ -38,11 +38,11 @@ class ListEventsBannerUsecaseTest {
         assertEquals(3, result.size());
         assertEquals(eventId, result.getFirst().eventId());
         assertEquals("Festival", result.getFirst().title());
-        assertEquals(BannerSalesStatus.ON_SALE, result.get(0).salesStatus());
+        assertEquals(SalesStatus.ON_SALE, result.get(0).salesStatus());
         assertEquals(activeStart, result.get(0).salesStartsAt());
-        assertEquals(BannerSalesStatus.COMING_SOON, result.get(1).salesStatus());
+        assertEquals(SalesStatus.COMING_SOON, result.get(1).salesStatus());
         assertEquals(nextStart, result.get(1).salesStartsAt());
-        assertEquals(BannerSalesStatus.UNAVAILABLE, result.get(2).salesStatus());
+        assertEquals(SalesStatus.UNAVAILABLE, result.get(2).salesStatus());
         assertNull(result.get(2).salesStartsAt());
         verify(outPort).findActiveBanners(now);
     }

@@ -16,4 +16,7 @@ public interface TicketBatchRepository extends JpaRepository<TicketBatchEntity, 
     boolean existsByEventEntityIdAndEndsAtAfter(UUID eventId, OffsetDateTime horario);
 
     Boolean existsByEventEntityId(UUID eventId);
+
+    Optional<TicketBatchEntity> findFirstByEventEntityIdAndAvailableQuantityGreaterThanAndEndsAtAfterOrderByStartsAtAscIdAsc(
+            UUID eventId, int minimumQuantity, OffsetDateTime now);
 }

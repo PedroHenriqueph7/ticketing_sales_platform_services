@@ -3,7 +3,7 @@ package org.estudos.ticket_sales_platform_services.catalog.adapter.in.controller
 import org.estudos.ticket_sales_platform_services.catalog.adapter.in.controllers.events.EventsShowcaseController;
 import org.estudos.ticket_sales_platform_services.catalog.adapter.in.controllers.events.EventController;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.models.EventCard;
-import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.BannerSalesStatus;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.SalesStatus;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.CreateEventInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.CreateTicketBatchInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.ListActiveEventBannersInPort;
@@ -129,9 +129,9 @@ class ListEventsOpenApiTest {
         UUID eventId = UUID.randomUUID();
         when(listActiveEventBannersInPort.execute()).thenReturn(List.of(
                 new ListActiveEventBannersInPort.BannerResult(eventId, "Destaque", "Festival", "image",
-                        BannerSalesStatus.COMING_SOON, Instant.parse("2026-01-01T13:00:00Z")),
+                        SalesStatus.COMING_SOON, Instant.parse("2026-01-01T13:00:00Z")),
                 new ListActiveEventBannersInPort.BannerResult(eventId, "Destaque", "Festival", "image",
-                        BannerSalesStatus.UNAVAILABLE, null)));
+                        SalesStatus.UNAVAILABLE, null)));
 
         mockMvc.perform(get("/v1/events/banners"))
                 .andExpect(status().isOk())

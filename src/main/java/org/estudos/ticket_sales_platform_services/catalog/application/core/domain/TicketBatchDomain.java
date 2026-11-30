@@ -10,6 +10,7 @@ import org.estudos.ticket_sales_platform_services.catalog.application.core.excep
 import org.estudos.ticket_sales_platform_services.catalog.application.core.exceptions.InputObjectInvalidException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,20 +24,21 @@ public class TicketBatchDomain {
     private UUID id;
     private UUID eventId;
     private String name;
-    private BigDecimal price;
+    private BigDecimal fullPrice;
+    private BigDecimal halfPrice;
     private int capacity;
     private int availableQuantity;
     private OffsetDateTime startsAt;
     private OffsetDateTime endsAt;
     private final List<Object> domainEvents = new ArrayList<>();
 
-    public TicketBatchDomain(UUID eventId, String name, BigDecimal price, int capacity, OffsetDateTime startsAt, OffsetDateTime endsAt) {
+    public TicketBatchDomain(UUID eventId, String name, BigDecimal fullPrice, int capacity, OffsetDateTime startsAt, OffsetDateTime endsAt) {
         this.id = UuidCreator.getTimeOrderedEpoch();
         this.eventId = eventId;
         this.name = name;
 
-        validatePrice(price);
-        this.price = price;
+        validatePrice(fullPrice);
+        this.fullPrice = fullPrice;
 
         this.capacity = capacity;
         this.availableQuantity = capacity;
@@ -44,22 +46,20 @@ public class TicketBatchDomain {
 
         this.startsAt = startsAt;
         this.endsAt = endsAt;
-
         this.domainEvents.add(new TicketBatchUpdatedEvent(this.eventId, this.id));
     }
 
-    public TicketBatchDomain(UUID id, UUID eventId, String name, BigDecimal price, int capacity, int availableQuantity, OffsetDateTime startsAt, OffsetDateTime endsAt) {
+    public TicketBatchDomain(UUID id, UUID eventId, String name, BigDecimal fullPrice, int capacity, int availableQuantity, OffsetDateTime startsAt, OffsetDateTime endsAt) {
         this.id = id;
         this.eventId = eventId;
         this.name = name;
 
-        validatePrice(price);
-        this.price = price;
+        validatePrice(fullPrice);
+        this.fullPrice = fullPrice;
         this.capacity = capacity;
         this.availableQuantity = availableQuantity;
         this.startsAt = startsAt;
         this.endsAt = endsAt;
-
     }
 
     private static void validateDates(OffsetDateTime startsAt, OffsetDateTime endsAt) {
@@ -79,6 +79,18 @@ public class TicketBatchDomain {
             throw new InputObjectInvalidException("O Preço do lote não pode ser negativo!");
         }
     }
+
+    protected BigDecimal addAHalfPriceTicket(boolean halfPriceRules) {
+
+        if (!halfPriceRules) {
+            return null;
+        }
+
+        validatePrice(fullPrice);
+
+        return this.halfPrice = fullPrice.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
+    }
+
 
     public void reserve(int quantity) {
         if (quantity <= 0) {

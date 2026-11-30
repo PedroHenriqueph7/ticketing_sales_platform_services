@@ -1,4 +1,4 @@
-package org.estudos.ticket_sales_platform_services.identity.application.ports.in;
+package org.estudos.ticket_sales_platform_services.identity.api;
 
 import java.util.UUID;
 

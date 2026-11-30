@@ -41,4 +41,13 @@ public interface EventRepository extends JpaRepository<EventEntity, UUID> {
             @Param("categoryId") Long categoryId,
             Pageable pageable
     );
+
+
+    @Query("""
+        SELECT e FROM EventEntity e
+        JOIN FETCH e.category
+        WHERE e.id = :eventId
+          AND e.status <> 'DRAFT'
+    """)
+    Optional<EventEntity> findByIdWithCategory(@Param("eventId") UUID eventId);
 }

@@ -2,6 +2,8 @@ package org.estudos.ticket_sales_platform_services.catalog.adapter.in.mappers;
 
 import org.estudos.ticket_sales_platform_services.catalog.adapter.in.dtos.events.RegisterEventRequestDTO;
 import org.estudos.ticket_sales_platform_services.catalog.adapter.in.dtos.events.EventCardResponseDTO;
+import org.estudos.ticket_sales_platform_services.catalog.adapter.in.dtos.events.EventDetailsResponseDTO;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.GetEventDetailsDomain;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.models.Address;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.EventDomain;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.models.EventPolicies;
@@ -21,6 +23,42 @@ public final class EventMapper {
                 event.endsAt(),
                 includeCity ? event.addressCity() : null,
                 event.venueName()
+        );
+    }
+
+    public static EventDetailsResponseDTO toResponseDetails(GetEventDetailsDomain event) {
+        var category = event.category();
+        var organizer = event.organizer();
+        var location = event.location();
+        var policies = event.policies();
+        var batch = event.currentBatch();
+
+        return new EventDetailsResponseDTO(
+                event.id(),
+                event.title(),
+                event.description(),
+                event.status(),
+                event.salesStatus() != null ? event.salesStatus().name() : null,
+                event.startsAt(),
+                event.endsAt(),
+                event.coverImageUrl(),
+                category == null ? null
+                        : new EventDetailsResponseDTO.CategoryResponse(category.getId(), category.getName()),
+                organizer == null ? null
+                        : new EventDetailsResponseDTO.OrganizerResponse(
+                                organizer.name(), organizer.document(), organizer.supportEmail()),
+                location == null ? null
+                        : new EventDetailsResponseDTO.LocationResponse(
+                                location.venueName(), location.street(), location.number(),
+                                location.neighborhood(), location.city(), location.zipcode()),
+                policies == null ? null
+                        : new EventDetailsResponseDTO.PoliciesResponse(
+                                policies.ageRating(), policies.ageRatingDetails(),
+                                policies.halfPriceRules(), policies.validationRules()),
+                batch == null ? null
+                        : new EventDetailsResponseDTO.CurrentBatchResponse(
+                                batch.id(), batch.name(), batch.fullPrice(), batch.halfPrice(),
+                                batch.availableQuantity(), batch.startsAt(), batch.endsAt())
         );
     }
 
