@@ -126,7 +126,7 @@ class BannerCacheIntegrationTest {
         redisTemplate.afterPropertiesSet();
         String key = RedisCacheConfig.ACTIVE_BANNERS_CACHE + "::v2::global";
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new EventsShowcaseController(
-                new ListEventsBannerUsecase(Clock.fixed(now, ZoneOffset.UTC), bannerOutPort), null)).build();
+                new ListEventsBannerUsecase(Clock.fixed(now, ZoneOffset.UTC), bannerOutPort), null, null)).build();
         assertStatus(mvc, eventId, "ON_SALE");
         assertNotNull(redisTemplate.opsForValue().get(key));
 

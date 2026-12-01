@@ -6,6 +6,7 @@ import org.estudos.ticket_sales_platform_services.catalog.application.core.model
 import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.SalesStatus;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.CreateEventInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.CreateTicketBatchInPort;
+import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.EventByIdInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.ListActiveEventBannersInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.ListEventsInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.PublishEventInPort;
@@ -49,6 +50,8 @@ class ListEventsOpenApiTest {
 
     @MockitoBean
     private ListEventsInPort listEventsInPort;
+    @MockitoBean
+    private EventByIdInPort eventByIdInPort;
     @MockitoBean
     private ListActiveEventBannersInPort listActiveEventBannersInPort;
     @MockitoBean

@@ -5,6 +5,7 @@ import org.estudos.ticket_sales_platform_services.catalog.application.core.excep
 import org.estudos.ticket_sales_platform_services.catalog.application.core.mappers.GetEventDetailsMapper;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.EventByIdInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.out.EventDetailsOutPort;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;

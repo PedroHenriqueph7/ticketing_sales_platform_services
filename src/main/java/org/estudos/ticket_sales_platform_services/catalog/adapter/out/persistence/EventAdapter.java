@@ -12,8 +12,10 @@ import org.estudos.ticket_sales_platform_services.catalog.application.core.domai
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.out.EventDetailsOutPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.out.EventOutPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.out.OrganizerLookupOutPort;
+import org.estudos.ticket_sales_platform_services.catalog.config.cacheconfig.RedisCacheConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -89,8 +91,8 @@ public class EventAdapter implements EventOutPort, EventDetailsOutPort {
 
     @Transactional(readOnly = true)
     @Override
-    //@Cacheable(value = RedisCacheConfig.EVENT_DETAILS_CACHE, key = "#eventId", sync = true)
-    public Optional<EventRawDetailsSnapshot> findByEventDetails(UUID eventId, OffsetDateTime now) {
+    @Cacheable(value = RedisCacheConfig.EVENT_DETAILS_CACHE, key = "#eventId", sync = true)
+    public Optional<EventDetailsOutPort.EventRawDetailsSnapshot> findByEventDetails(UUID eventId, OffsetDateTime now) {
 
         return repository.findByIdWithCategory(eventId)
                 .map(event -> {
