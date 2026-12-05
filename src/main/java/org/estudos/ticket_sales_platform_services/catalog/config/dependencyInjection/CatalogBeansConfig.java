@@ -75,6 +75,11 @@ public class CatalogBeansConfig {
     }
 
     @Bean
+    public ListCategoriesInPort listCategoriesInPort(ListCategoriesOutPort listCategoriesOutPort) {
+        return new ListCategoriesUseCase(listCategoriesOutPort);
+    }
+
+    @Bean
     public ListActiveEventBannersInPort listActiveEventBannersInPort(
             Clock clock, EventBannerOutPort eventBannerOutPort
     ) {
