@@ -1,6 +1,6 @@
 package org.estudos.ticket_sales_platform_services.catalog.application.core.usecases.eventshowcase;
 
-import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.BannerSalesStatus;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.SalesStatus;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.ListActiveEventBannersInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.out.EventBannerOutPort;
 
@@ -29,8 +29,8 @@ public class ListEventsBannerUsecase implements ListActiveEventBannersInPort {
                 .map(banner -> {
                     Instant activeStart = banner.activeSalesStartsAt();
                     Instant nextStart = banner.nextSalesStartsAt();
-                    BannerSalesStatus status = activeStart != null ? BannerSalesStatus.ON_SALE
-                            : nextStart != null ? BannerSalesStatus.COMING_SOON : BannerSalesStatus.UNAVAILABLE;
+                    SalesStatus status = activeStart != null ? SalesStatus.ON_SALE
+                            : nextStart != null ? SalesStatus.COMING_SOON : SalesStatus.UNAVAILABLE;
                     return new BannerResult(banner.eventId(), banner.badge(), banner.title(), banner.bannerImageUrl(),
                             status, activeStart != null ? activeStart : nextStart);
                 })

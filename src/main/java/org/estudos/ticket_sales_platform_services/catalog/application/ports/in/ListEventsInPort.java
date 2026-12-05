@@ -6,5 +6,5 @@ import org.springframework.data.domain.Pageable;
 
 public interface ListEventsInPort {
 
-    Page<EventCard> execute(String city, Long categoryId, Pageable pageable);
+    Page<EventCard> execute(String city, Long categoryId, String q, Pageable pageable);
 }

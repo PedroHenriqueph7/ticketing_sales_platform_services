@@ -35,10 +35,21 @@ public interface EventRepository extends JpaRepository<EventEntity, UUID> {
       AND e.endsAt > CURRENT_TIMESTAMP
       AND (:city IS NULL OR LOWER(e.address.addressCity) = :city)
       AND (:categoryId IS NULL OR e.category.id = :categoryId)
+      AND LOWER(e.title) LIKE LOWER(CONCAT('%', COALESCE(:q, ''), '%'))
 """)
     Page<EventCard> findPublishedEventsForCatalog(
             @Param("city") String city,
             @Param("categoryId") Long categoryId,
+            @Param("q") String q,
             Pageable pageable
     );
+
+
+    @Query("""
+        SELECT e FROM EventEntity e
+        JOIN FETCH e.category
+        WHERE e.id = :eventId
+          AND e.status <> 'DRAFT'
+    """)
+    Optional<EventEntity> findByIdWithCategory(@Param("eventId") UUID eventId);
 }

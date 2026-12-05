@@ -31,6 +31,6 @@ app:
       expiration-ms: 900000 # 15 minutos em hml/prd
 
   cors:
-    allowed-origins: "http://localhost:3000" # Libera estritamente para o React rodando no Node local
+    allowed-origins: "http://localhost:5173" # Libera estritamente para o React rodando no Node local
     allowed-methods: "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     allowed-headers: "Authorization, Content-Type"

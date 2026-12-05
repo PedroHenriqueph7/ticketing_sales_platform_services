@@ -18,5 +18,5 @@ public interface EventOutPort {
 
     Optional<EventDomain> findByIdWithLock(UUID eventId);
 
-    Page<EventCard> listCardEvents(String city, Long categoryId, Pageable pageable);
+    Page<EventCard> listCardEvents(String city, Long categoryId, String q, Pageable pageable);
 }

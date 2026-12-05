@@ -19,7 +19,7 @@ public final class TicketBatchMapperOut {
                 domain.getId(),
                 eventEntity,
                 domain.getName(),
-                domain.getPrice(),
+                domain.getFullPrice(),
                 domain.getCapacity(),
                 domain.getAvailableQuantity(),
                 domain.getStartsAt(),

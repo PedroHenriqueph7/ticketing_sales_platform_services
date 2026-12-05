@@ -63,7 +63,7 @@ class TicketBatchAdapterTest {
                 domain.getId(),
                 eventEntity,
                 domain.getName(),
-                domain.getPrice(),
+                domain.getFullPrice(),
                 domain.getCapacity(),
                 domain.getAvailableQuantity(),
                 domain.getStartsAt(),
@@ -78,7 +78,7 @@ class TicketBatchAdapterTest {
         assertNotNull(result);
         assertEquals(domain.getId(), result.getId());
         assertEquals(domain.getName(), result.getName());
-        assertEquals(domain.getPrice(), result.getPrice());
+        assertEquals(domain.getFullPrice(), result.getFullPrice());
         verify(ticketBatchRepository).saveAndFlush(any(TicketBatchEntity.class));
     }
 

@@ -30,7 +30,7 @@ class TicketBatchDomainTest {
         assertNotNull(batch.getId());
         assertEquals(eventId, batch.getEventId());
         assertEquals("Lote 1", batch.getName());
-        assertEquals(new BigDecimal("100.00"), batch.getPrice());
+        assertEquals(new BigDecimal("100.00"), batch.getFullPrice());
         assertEquals(50, batch.getCapacity());
         assertEquals(50, batch.getAvailableQuantity());
         assertEquals(TicketBatchFixtures.BATCH_STARTS_AT, batch.getStartsAt());

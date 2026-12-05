@@ -4,7 +4,11 @@ import org.estudos.ticket_sales_platform_services.catalog.adapter.in.controllers
 import org.estudos.ticket_sales_platform_services.catalog.adapter.in.controllers.events.EventsShowcaseController;
 import org.estudos.ticket_sales_platform_services.catalog.adapter.out.exceptions.StorageIntegrationException;
 import org.estudos.ticket_sales_platform_services.catalog.adapter.out.loggerSqs.dto.ExecutionLogEvent;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.CategoryDomain;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.EventDomain;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.GetEventDetailsDomain;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.enums.SalesStatus;
+import org.estudos.ticket_sales_platform_services.catalog.application.core.domain.models.EventPolicies;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.models.EventCard;
 import org.estudos.ticket_sales_platform_services.catalog.adapter.in.dtos.events.CreateTicketBatchRequestDTO;
 import org.estudos.ticket_sales_platform_services.catalog.application.core.exceptions.EventValidationException;
@@ -18,6 +22,7 @@ import org.estudos.ticket_sales_platform_services.catalog.application.core.excep
 import org.estudos.ticket_sales_platform_services.catalog.application.core.exceptions.ProducerNotFoundException;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.CreateEventInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.CreateTicketBatchInPort;
+import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.EventByIdInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.ListActiveEventBannersInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.ListEventsInPort;
 import org.estudos.ticket_sales_platform_services.catalog.application.ports.in.PublishEventInPort;
@@ -44,6 +49,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -83,6 +90,8 @@ class EventControllerTest {
     @Mock
     private ListEventsInPort listEventsInPort;
     @Mock
+    private EventByIdInPort eventByIdInPort;
+    @Mock
     private ListActiveEventBannersInPort listActiveEventBannersInPort;
 
     @Mock
@@ -96,7 +105,7 @@ class EventControllerTest {
         validator.afterPropertiesSet();
         mockMvc = MockMvcBuilders.standaloneSetup(
                         new EventController(createEventInPort, uploadCoverImageInPort, createTicketBatchInPort, publishEventInPort),
-                        new EventsShowcaseController(listActiveEventBannersInPort, listEventsInPort))
+                        new EventsShowcaseController(listActiveEventBannersInPort, listEventsInPort, eventByIdInPort))
                 .setControllerAdvice(new GlobalCatalogExceptionHandler(eventPublisher))
                 .setValidator(validator)
                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
@@ -106,27 +115,28 @@ class EventControllerTest {
     @Test
     void listEventsAcceptsOptionalAndValidFilters() throws Exception {
         Long categoryId = 42L;
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events"))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/v1/events")
                         .param("city", "São João d'Oeste")
-                        .param("categoryId", categoryId.toString()))
+                        .param("categoryId", categoryId.toString())
+                        .param("q", "festival"))
                 .andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(eq(null), eq(null), any(Pageable.class));
-        verify(listEventsInPort).execute(eq("São João d'Oeste"), eq(categoryId), any(Pageable.class));
+        verify(listEventsInPort).execute(eq(null), eq(null), eq(null), any(Pageable.class));
+        verify(listEventsInPort).execute(eq("São João d'Oeste"), eq(categoryId), eq("festival"), any(Pageable.class));
     }
 
     @Test
     void listEventsUsesDefaultPaginationAndSort() throws Exception {
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class)))
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class)))
                 .thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events")).andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(null, null, PageRequest.of(0, 12, Sort.by("startsAt").ascending()));
+        verify(listEventsInPort).execute(null, null, null, PageRequest.of(0, 12, Sort.by("startsAt").ascending()));
     }
 
     @Test
@@ -138,12 +148,13 @@ class EventControllerTest {
         EventCard card = new EventCard(id, "Festival", "https://example.com/cover.jpg",
                 startsAt, endsAt, "São Paulo", "Parque");
         Pageable pageable = PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "startsAt"));
-        when(listEventsInPort.execute("São Paulo", categoryId, pageable))
+        when(listEventsInPort.execute("São Paulo", categoryId, "festival", pageable))
                 .thenReturn(new PageImpl<>(List.of(card), pageable, 5));
 
         mockMvc.perform(get("/v1/events")
                         .param("city", "São Paulo")
                         .param("categoryId", categoryId.toString())
+                        .param("q", "festival")
                         .param("page", "1")
                         .param("size", "2")
                         .param("sort", "startsAt,desc"))
@@ -164,7 +175,7 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.number").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.pageable").doesNotHaveJsonPath());
 
-        verify(listEventsInPort).execute("São Paulo", categoryId, pageable);
+        verify(listEventsInPort).execute("São Paulo", categoryId, "festival", pageable);
     }
 
     @Test
@@ -172,7 +183,7 @@ class EventControllerTest {
         EventCard card = new EventCard(UUID.randomUUID(), "Festival", null,
                 OffsetDateTime.parse("2099-01-10T20:00:00Z"),
                 OffsetDateTime.parse("2099-01-11T02:00:00Z"), "São Paulo", "Parque");
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class)))
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class)))
                 .thenReturn(Page.empty(PageRequest.of(0, 2)))
                 .thenReturn(new PageImpl<>(List.of(card, card), PageRequest.of(0, 2), 5))
                 .thenReturn(new PageImpl<>(List.of(card), PageRequest.of(2, 2), 5))
@@ -229,22 +240,22 @@ class EventControllerTest {
 
     @Test
     void listEventsTreatsEmptyCategoryIdAsAbsent() throws Exception {
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events").param("categoryId", ""))
                 .andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(eq(null), eq(null), any(Pageable.class));
+        verify(listEventsInPort).execute(eq(null), eq(null), eq(null), any(Pageable.class));
     }
 
     @Test
     void listEventsAcceptsMaximumLongCategoryId() throws Exception {
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events").param("categoryId", Long.toString(Long.MAX_VALUE)))
                 .andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(eq(null), eq(Long.MAX_VALUE), any(Pageable.class));
+        verify(listEventsInPort).execute(eq(null), eq(Long.MAX_VALUE), eq(null), any(Pageable.class));
     }
 
     @Test
@@ -665,6 +676,80 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.detail").value("Publicação conflitante, evento já foi publicado!"));
 
         verify(publishEventInPort).execute(eventId);
+    }
+
+    @Test
+    void getEventByIdReturnsFullDetails() throws Exception {
+        UUID eventId = UUID.randomUUID();
+        UUID batchId = UUID.randomUUID();
+        var details = new GetEventDetailsDomain(
+                eventId, "Show", "Descrição", "PUBLISHED", SalesStatus.ON_SALE,
+                Instant.parse("2099-01-10T20:00:00Z"), Instant.parse("2099-01-10T23:00:00Z"),
+                "https://example.com/cover.jpg",
+                new CategoryDomain(10L, "Música"),
+                new GetEventDetailsDomain.Organizer("Org", "12345678000199", "org@example.com"),
+                new GetEventDetailsDomain.Location("Arena", "Rua A", "100", "Centro", "São Paulo", "01000-000"),
+                new EventPolicies("16", "Menores acompanhados", "50% estudantes", "Documento"),
+                new GetEventDetailsDomain.CurrentBatch(batchId, "1º Lote", new BigDecimal("100.00"),
+                        new BigDecimal("50.00"), 20,
+                        Instant.parse("2099-01-01T10:00:00Z"), Instant.parse("2099-01-09T10:00:00Z")));
+        when(eventByIdInPort.execute(eventId)).thenReturn(details);
+
+        mockMvc.perform(get("/v1/events/{eventID}", eventId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(eventId.toString()))
+                .andExpect(jsonPath("$.title").value("Show"))
+                .andExpect(jsonPath("$.status").value("PUBLISHED"))
+                .andExpect(jsonPath("$.salesStatus").value("ON_SALE"))
+                .andExpect(jsonPath("$.category.id").value(10))
+                .andExpect(jsonPath("$.category.name").value("Música"))
+                .andExpect(jsonPath("$.organizer.name").value("Org"))
+                .andExpect(jsonPath("$.organizer.supportEmail").value("org@example.com"))
+                .andExpect(jsonPath("$.location.venueName").value("Arena"))
+                .andExpect(jsonPath("$.location.zipcode").value("01000-000"))
+                .andExpect(jsonPath("$.policies.ageRating").value("16"))
+                .andExpect(jsonPath("$.policies.halfPriceRules").value("50% estudantes"))
+                .andExpect(jsonPath("$.currentBatch.id").value(batchId.toString()))
+                .andExpect(jsonPath("$.currentBatch.fullPrice").value(100.00))
+                .andExpect(jsonPath("$.currentBatch.halfPrice").value(50.00))
+                .andExpect(jsonPath("$.currentBatch.availableQuantity").value(20));
+    }
+
+    @Test
+    void getEventByIdReturnsNullBatchWhenUnavailable() throws Exception {
+        UUID eventId = UUID.randomUUID();
+        var details = new GetEventDetailsDomain(
+                eventId, "Show", "Descrição", "PUBLISHED", SalesStatus.UNAVAILABLE,
+                Instant.parse("2099-01-10T20:00:00Z"), Instant.parse("2099-01-10T23:00:00Z"),
+                null, new CategoryDomain(10L, "Música"),
+                new GetEventDetailsDomain.Organizer("Org", "123", "org@example.com"),
+                new GetEventDetailsDomain.Location("Arena", "Rua A", "100", null, "São Paulo", "01000-000"),
+                new EventPolicies("16", "Detalhes", null, null), null);
+        when(eventByIdInPort.execute(eventId)).thenReturn(details);
+
+        mockMvc.perform(get("/v1/events/{eventID}", eventId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.salesStatus").value("UNAVAILABLE"))
+                .andExpect(jsonPath("$.currentBatch").value(org.hamcrest.Matchers.nullValue()));
+    }
+
+    @Test
+    void getEventByIdReturnsNotFoundWhenEventDoesNotExist() throws Exception {
+        UUID eventId = UUID.randomUUID();
+        when(eventByIdInPort.execute(eventId)).thenThrow(new EventNotFoundException());
+
+        mockMvc.perform(get("/v1/events/{eventID}", eventId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Evento não encontrado"));
+    }
+
+    @Test
+    void getEventByIdReturnsBadRequestWhenIdIsNotAUuid() throws Exception {
+        mockMvc.perform(get("/v1/events/{eventID}", "invalido"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Dados Inválidos"));
+
+        verifyNoInteractions(eventByIdInPort);
     }
 
     private static String batchPayload(boolean withSeats) {

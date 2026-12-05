@@ -1,11 +1,13 @@
 package org.estudos.ticket_sales_platform_services.identity.adapter.out.persistence.entities;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.util.UUID;
 
 @Entity
 @Table(name = "tb_user")
+@Getter
 public class UserEntity {
 
     @Id

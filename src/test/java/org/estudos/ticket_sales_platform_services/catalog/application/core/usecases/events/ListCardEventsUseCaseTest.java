@@ -25,11 +25,11 @@ class ListCardEventsUseCaseTest {
         Long categoryId = 42L;
         PageRequest pageable = PageRequest.of(0, 12);
         Page<EventCard> expected = Page.empty(pageable);
-        when(eventOutPort.listCardEvents("São Paulo", categoryId, pageable)).thenReturn(expected);
+        when(eventOutPort.listCardEvents("São Paulo", categoryId, "festival", pageable)).thenReturn(expected);
 
-        Page<EventCard> result = new ListCardEventsUseCase(eventOutPort).execute("São Paulo", categoryId, pageable);
+        Page<EventCard> result = new ListCardEventsUseCase(eventOutPort).execute("São Paulo", categoryId, "festival", pageable);
 
         assertSame(expected, result);
-        verify(eventOutPort).listCardEvents("São Paulo", categoryId, pageable);
+        verify(eventOutPort).listCardEvents("São Paulo", categoryId, "festival", pageable);
     }
 }
