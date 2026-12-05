@@ -49,17 +49,18 @@ public class EventsShowcaseController implements ListEventsControllerDocs, GetBa
     public ResponseEntity<PagedModel<EventCardResponseDTO>> getCatalogEvents(
             @RequestParam(required = false) String city,
             @RequestParam(name = "categoryId", required = false) Long categoryId,
+            @RequestParam(name = "q", required = false) String q,
             @PageableDefault(size = 12, sort = "startsAt", direction = Sort.Direction.ASC) Pageable pageable) {
 
         if (city != null && !CITY_PATTERN.matcher(city).matches()) {
             throw new InputObjectInvalidException("Campo 'city' deve conter um nome de cidade válido.");
         }
 
-        log.info("Recebida requisição de listagem da vitrine: filtroCidade={}, filtroCategoria={}, page={}, size={}, sort={}",
-                city != null, categoryId != null, pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
+        log.info("Recebida requisição de listagem da vitrine: filtroCidade={}, filtroCategoria={}, filtroBusca={}, page={}, size={}, sort={}",
+                city != null, categoryId != null, q != null, pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
 
         Page<EventCardResponseDTO> events = listEventsInPort.execute(
-                city, categoryId, pageable).map(event -> EventMapper.toCardResponse(event, city == null));
+                city, categoryId, q, pageable).map(event -> EventMapper.toCardResponse(event, city == null));
 
         log.info("Listagem da vitrine concluída: page={}, itensRetornados={}, totalItens={}",
                 events.getNumber(), events.getNumberOfElements(), events.getTotalElements());

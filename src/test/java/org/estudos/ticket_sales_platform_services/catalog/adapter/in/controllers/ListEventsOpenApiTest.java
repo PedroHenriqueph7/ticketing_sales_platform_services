@@ -73,11 +73,12 @@ class ListEventsOpenApiTest {
                         containsString("UNAVAILABLE")))
                 .andExpect(jsonPath("$.paths['/v1/events'].get.description",
                         containsString("O campo addressCity é omitido")))
-                .andExpect(jsonPath("$.paths['/v1/events'].get.parameters", hasSize(5)))
+                .andExpect(jsonPath("$.paths['/v1/events'].get.parameters", hasSize(6)))
                 .andExpect(jsonPath("$.paths['/v1/events'].get.parameters[*].name",
                         hasItem("city")))
                 .andExpect(jsonPath("$.paths['/v1/events'].get.parameters[*].name",
                         hasItem("categoryId")))
+                .andExpect(jsonPath("$.paths['/v1/events'].get.parameters[*].name", hasItem("q")))
                 .andExpect(jsonPath("$.paths['/v1/events'].get.parameters[*].name", hasItem("page")))
                 .andExpect(jsonPath("$.paths['/v1/events'].get.parameters[*].name", hasItem("size")))
                 .andExpect(jsonPath("$.paths['/v1/events'].get.parameters[*].name", hasItem("sort")))
@@ -108,7 +109,7 @@ class ListEventsOpenApiTest {
         EventCard card = new EventCard(UUID.randomUUID(), "Festival", null,
                 OffsetDateTime.parse("2099-01-10T20:00:00Z"),
                 OffsetDateTime.parse("2099-01-11T02:00:00Z"), "São Paulo", "Parque");
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class)))
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(card), PageRequest.of(0, 12), 1));
 
         mockMvc.perform(get("/v1/events"))

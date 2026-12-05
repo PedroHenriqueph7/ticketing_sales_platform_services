@@ -55,10 +55,10 @@ class EventAdapterTest {
         Long categoryId = 42L;
         PageRequest pageable = PageRequest.of(1, 12);
         Page<EventCard> expected = Page.empty(pageable);
-        when(eventRepository.findPublishedEventsForCatalog("são paulo", categoryId, pageable)).thenReturn(expected);
+        when(eventRepository.findPublishedEventsForCatalog("são paulo", categoryId, "festival", pageable)).thenReturn(expected);
 
-        assertSame(expected, adapter.listCardEvents("São Paulo", categoryId, pageable));
-        verify(eventRepository).findPublishedEventsForCatalog("são paulo", categoryId, pageable);
+        assertSame(expected, adapter.listCardEvents("São Paulo", categoryId, "festival", pageable));
+        verify(eventRepository).findPublishedEventsForCatalog("são paulo", categoryId, "festival", pageable);
     }
 
     @Test

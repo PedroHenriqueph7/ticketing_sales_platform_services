@@ -72,10 +72,10 @@ public class EventAdapter implements EventOutPort, EventDetailsOutPort {
     }
 
     @Override
-    public Page<EventCard> listCardEvents(String city, Long categoryId, Pageable pageable) {
+    public Page<EventCard> listCardEvents(String city, Long categoryId, String q, Pageable pageable) {
         log.debug("Consultando eventos da vitrine no banco de dados");
         String normalizedCity = city == null ? null : city.toLowerCase(Locale.ROOT);
-        return repository.findPublishedEventsForCatalog(normalizedCity, categoryId, pageable);
+        return repository.findPublishedEventsForCatalog(normalizedCity, categoryId, q, pageable);
     }
 
     @Transactional

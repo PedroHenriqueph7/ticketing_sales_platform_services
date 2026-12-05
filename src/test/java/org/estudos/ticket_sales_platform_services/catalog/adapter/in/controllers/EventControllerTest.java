@@ -115,27 +115,28 @@ class EventControllerTest {
     @Test
     void listEventsAcceptsOptionalAndValidFilters() throws Exception {
         Long categoryId = 42L;
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events"))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/v1/events")
                         .param("city", "São João d'Oeste")
-                        .param("categoryId", categoryId.toString()))
+                        .param("categoryId", categoryId.toString())
+                        .param("q", "festival"))
                 .andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(eq(null), eq(null), any(Pageable.class));
-        verify(listEventsInPort).execute(eq("São João d'Oeste"), eq(categoryId), any(Pageable.class));
+        verify(listEventsInPort).execute(eq(null), eq(null), eq(null), any(Pageable.class));
+        verify(listEventsInPort).execute(eq("São João d'Oeste"), eq(categoryId), eq("festival"), any(Pageable.class));
     }
 
     @Test
     void listEventsUsesDefaultPaginationAndSort() throws Exception {
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class)))
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class)))
                 .thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events")).andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(null, null, PageRequest.of(0, 12, Sort.by("startsAt").ascending()));
+        verify(listEventsInPort).execute(null, null, null, PageRequest.of(0, 12, Sort.by("startsAt").ascending()));
     }
 
     @Test
@@ -147,12 +148,13 @@ class EventControllerTest {
         EventCard card = new EventCard(id, "Festival", "https://example.com/cover.jpg",
                 startsAt, endsAt, "São Paulo", "Parque");
         Pageable pageable = PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "startsAt"));
-        when(listEventsInPort.execute("São Paulo", categoryId, pageable))
+        when(listEventsInPort.execute("São Paulo", categoryId, "festival", pageable))
                 .thenReturn(new PageImpl<>(List.of(card), pageable, 5));
 
         mockMvc.perform(get("/v1/events")
                         .param("city", "São Paulo")
                         .param("categoryId", categoryId.toString())
+                        .param("q", "festival")
                         .param("page", "1")
                         .param("size", "2")
                         .param("sort", "startsAt,desc"))
@@ -173,7 +175,7 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.number").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.pageable").doesNotHaveJsonPath());
 
-        verify(listEventsInPort).execute("São Paulo", categoryId, pageable);
+        verify(listEventsInPort).execute("São Paulo", categoryId, "festival", pageable);
     }
 
     @Test
@@ -181,7 +183,7 @@ class EventControllerTest {
         EventCard card = new EventCard(UUID.randomUUID(), "Festival", null,
                 OffsetDateTime.parse("2099-01-10T20:00:00Z"),
                 OffsetDateTime.parse("2099-01-11T02:00:00Z"), "São Paulo", "Parque");
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class)))
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class)))
                 .thenReturn(Page.empty(PageRequest.of(0, 2)))
                 .thenReturn(new PageImpl<>(List.of(card, card), PageRequest.of(0, 2), 5))
                 .thenReturn(new PageImpl<>(List.of(card), PageRequest.of(2, 2), 5))
@@ -238,22 +240,22 @@ class EventControllerTest {
 
     @Test
     void listEventsTreatsEmptyCategoryIdAsAbsent() throws Exception {
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events").param("categoryId", ""))
                 .andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(eq(null), eq(null), any(Pageable.class));
+        verify(listEventsInPort).execute(eq(null), eq(null), eq(null), any(Pageable.class));
     }
 
     @Test
     void listEventsAcceptsMaximumLongCategoryId() throws Exception {
-        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
+        when(listEventsInPort.execute(nullable(String.class), nullable(Long.class), nullable(String.class), any(Pageable.class))).thenReturn(Page.empty(PageRequest.of(0, 12)));
 
         mockMvc.perform(get("/v1/events").param("categoryId", Long.toString(Long.MAX_VALUE)))
                 .andExpect(status().isOk());
 
-        verify(listEventsInPort).execute(eq(null), eq(Long.MAX_VALUE), any(Pageable.class));
+        verify(listEventsInPort).execute(eq(null), eq(Long.MAX_VALUE), eq(null), any(Pageable.class));
     }
 
     @Test

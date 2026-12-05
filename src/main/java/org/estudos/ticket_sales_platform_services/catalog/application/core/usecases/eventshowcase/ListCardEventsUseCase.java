@@ -19,10 +19,10 @@ public class ListCardEventsUseCase implements ListEventsInPort
     }
 
     @Override
-    public Page<EventCard> execute(String city, Long categoryId, Pageable pageable) {
+    public Page<EventCard> execute(String city, Long categoryId, String q, Pageable pageable) {
 
         log.debug("Consultando cards de eventos publicados para a vitrine");
-        Page<EventCard> events = eventOutPort.listCardEvents(city, categoryId, pageable);
+        Page<EventCard> events = eventOutPort.listCardEvents(city, categoryId, q, pageable);
         log.debug("Consulta de cards concluída: itensRetornados={}", events.getNumberOfElements());
         return events;
     }
